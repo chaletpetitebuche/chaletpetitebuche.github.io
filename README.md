@@ -1,41 +1,67 @@
-# Forest Micro-Cabin Website
+# Chalet La Petite Bûche
 
-A bilingual (English/French) Gatsby website for a cabin rental in the forest. The site showcases the cabin's amenities, nearby activities, and provides information for guests.
+Bilingual (French default, English under `/en/`) Gatsby 5 website for a micro-cabin rental in
+Saint-Alexis-des-Monts, Quebec. Deployed to GitHub Pages. Custom domain: chaletpetitebuche.com.
 
-## Features
+## Tech stack
 
-- Responsive design with Tailwind CSS and DaisyUI
-- Full viewport hero image on the homepage
-- Dedicated guest information page
-- Modern and professional appearance
+- **Site:** Gatsby 5, React, Tailwind CSS, DaisyUI — deployed to GitHub Pages
+- **Availability Worker:** Cloudflare Worker (TypeScript) at `worker/` — reads the Airbnb iCal
+  feed and serves unavailable date ranges as JSON
 
-## Tech Stack
+## Site development
 
-- Gatsby v5
-- React
-- Tailwind CSS for styling
-- DaisyUI for UI components
-- GitHub Pages for deployment
-
-## Development
-
-1. Clone the repository
-2. Install dependencies:
-   ```
-   npm install
-   ```
-3. Start the development server:
-   ```
-   npm run develop
-   ```
-4. Open your browser at http://localhost:8000
-
-## Deployment
-
-The site is configured to deploy to GitHub Pages:
-
+```bash
+npm ci
+npm run develop        # http://localhost:8000
 ```
+
+The site fetches availability from the production Worker by default. To point it at a local
+Worker instead, prefix the command:
+
+```bash
+GATSBY_WORKER_URL=http://localhost:8787 npm run develop
+```
+
+Other useful commands:
+
+```bash
+npm run build          # production build into public/
+npm run serve          # serve the production build locally
+npm run clean          # clear Gatsby cache
+```
+
+## Worker development
+
+```bash
+cd worker
+npm ci
+
+# First time: copy the example and fill in your Airbnb iCal URL
+cp .dev.vars.example .dev.vars
+# edit .dev.vars — this file is gitignored
+
+npm run dev            # starts the Worker on http://localhost:8787
+npm test               # run the test suite (Vitest)
+```
+
+## Deploying the Worker
+
+```bash
+cd worker
+
+# First time: upload the secret (paste the Airbnb iCal URL when prompted)
+npx wrangler secret put AIRBNB_FEED_URL
+
 npm run deploy
 ```
 
-This will build the site and push it to the gh-pages branch.
+The Worker is deployed to `https://chalet-availability.pierre-7a1.workers.dev`.
+
+## Deploying the site
+
+Owner approval required before running this.
+
+```bash
+npm run deploy         # builds and pushes public/ to the gh-pages branch
+```

@@ -2,6 +2,7 @@ import React from "react";
 import { StaticImage } from "gatsby-plugin-image";
 import Layout from "../components/layout";
 import { translations } from "../components/language";
+import AvailabilityCalendar from "../components/AvailabilityCalendar";
 
 // This is the default homepage (French)
 const IndexPage = ({ location }) => {
@@ -60,6 +61,9 @@ const IndexPage = ({ location }) => {
           </div>
         </div>
       </section>
+
+      {/* Availability Calendar */}
+      <AvailabilityCalendar langKey={langKey} t={t} />
 
       {/* Amenities Section */}
       <section className="py-16 bg-base-200">

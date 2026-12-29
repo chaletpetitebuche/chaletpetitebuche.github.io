@@ -142,13 +142,24 @@ export const translations = {
         description: "Here are some of our favorite spots in the area.",
       },
     },
+    calendar: {
+      title: "Availability",
+      loading: "Loading calendar…",
+      error: "Unable to load availability.",
+      errorCta: "Check on Airbnb",
+      available: "Available",
+      unavailable: "Unavailable",
+      past: "Past",
+      locale: "en-CA",
+      days: ["Mo", "Tu", "We", "Th", "Fr", "Sa", "Su"],
+    },
     footer: {
       description: "A cozy micro-cabin retreat in the heart of the forest.",
       contact: "Contact",
       email: "Email",
       follow: "Follow Us",
       rights: "All rights reserved.",
-      registration: "Quebec Registration Number: 308255",
+      registration: "Quebec Registration No. 308255 — expires 2027-03-31",
     },
   },
   fr: {
@@ -257,6 +268,17 @@ export const translations = {
           "Voici quelques-uns de nos endroits préférés dans la région.",
       },
     },
+    calendar: {
+      title: "Disponibilités",
+      loading: "Chargement du calendrier…",
+      error: "Impossible de charger les disponibilités.",
+      errorCta: "Vérifiez sur Airbnb",
+      available: "Disponible",
+      unavailable: "Indisponible",
+      past: "Passé",
+      locale: "fr-CA",
+      days: ["Lu", "Ma", "Me", "Je", "Ve", "Sa", "Di"],
+    },
     footer: {
       description:
         "Une retraite chaleureuse dans un micro-chalet au cœur de la forêt.",
@@ -264,7 +286,7 @@ export const translations = {
       email: "Courriel",
       follow: "Suivez-nous",
       rights: "Tous droits réservés.",
-      registration: "No. enregistrement Québec: 308255",
+      registration: "No. enregistrement Québec 308255 — expire le 2027-03-31",
     },
   },
 };

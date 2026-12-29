@@ -19,6 +19,7 @@ public/
 .env
 .env.*
 !.env.example
+worker/.dev.vars
 
 # Debug logs
 npm-debug.log*

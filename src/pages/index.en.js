@@ -2,6 +2,7 @@ import React from "react";
 import { StaticImage } from "gatsby-plugin-image";
 import Layout from "../components/layout";
 import { translations } from "../components/language";
+import AvailabilityCalendar from "../components/AvailabilityCalendar";
 
 const HomePage = ({ pageContext = {}, location }) => {
   // Always set langKey to "en" for this file, regardless of pageContext
@@ -63,6 +64,9 @@ const HomePage = ({ pageContext = {}, location }) => {
           </div>
         </div>
       </section>
+
+      {/* Availability Calendar */}
+      <AvailabilityCalendar langKey={langKey} t={t} />
 
       {/* Amenities Section */}
       <section className="py-16 bg-base-200">
