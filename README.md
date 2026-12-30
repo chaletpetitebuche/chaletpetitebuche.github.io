@@ -6,8 +6,17 @@ Saint-Alexis-des-Monts, Quebec. Deployed to GitHub Pages. Custom domain: chaletp
 ## Tech stack
 
 - **Site:** Gatsby 5, React, Tailwind CSS, DaisyUI — deployed to GitHub Pages
-- **Availability Worker:** Cloudflare Worker (TypeScript) at `worker/` — reads the Airbnb iCal
-  feed and serves unavailable date ranges as JSON
+- **Availability Worker:** Cloudflare Worker (TypeScript) at `worker/` — merges the Airbnb and
+  Google Calendar iCal feeds and exposes two endpoints (see below)
+
+## Worker endpoints
+
+| Endpoint | Description |
+| --- | --- |
+| `GET /` | Merged unavailable date ranges as JSON. Future/ongoing bookings only; duplicates removed. |
+| `GET /feed.ics` | Merged calendar as iCal. Event names anonymized to `Booked`; descriptions kept. Suitable for calendar subscriptions. |
+
+Base URL: `https://chalet-availability.pierre-7a1.workers.dev`
 
 ## Site development
 
@@ -37,7 +46,7 @@ npm run clean          # clear Gatsby cache
 cd worker
 npm ci
 
-# First time: copy the example and fill in your Airbnb iCal URL
+# First time: copy the example and fill in your calendar feed URLs
 cp .dev.vars.example .dev.vars
 # edit .dev.vars — this file is gitignored
 
@@ -50,8 +59,9 @@ npm test               # run the test suite (Vitest)
 ```bash
 cd worker
 
-# First time: upload the secret (paste the Airbnb iCal URL when prompted)
+# First time: upload secrets (paste the iCal URL when prompted for each)
 npx wrangler secret put AIRBNB_FEED_URL
+npx wrangler secret put GOOGLE_CAL_FEED_URL
 
 npm run deploy
 ```

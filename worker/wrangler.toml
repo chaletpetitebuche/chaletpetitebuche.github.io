@@ -2,7 +2,7 @@ name = "chalet-availability"
 main = "src/index.ts"
 compatibility_date = "2024-11-01"
 
-# AIRBNB_FEED_URL is a secret — set it with:
-#   wrangler secret put AIRBNB_FEED_URL
-# For local dev, add it to worker/.dev.vars (gitignored):
-#   AIRBNB_FEED_URL=https://...
+# Secrets — set each with: wrangler secret put <NAME>
+#   AIRBNB_FEED_URL
+#   GOOGLE_CAL_FEED_URL
+# For local dev, add both to worker/.dev.vars (gitignored) — see .dev.vars.example.

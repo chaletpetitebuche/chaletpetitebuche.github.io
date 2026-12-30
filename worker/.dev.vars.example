@@ -1,3 +1,4 @@
-# Copy this file to .dev.vars and fill in your Airbnb iCal feed URL.
-# .dev.vars is gitignored — never commit the real URL.
+# Copy this file to .dev.vars and fill in your calendar feed URLs.
+# .dev.vars is gitignored — never commit the real URLs.
 AIRBNB_FEED_URL=https://www.airbnb.com/calendar/ical/XXXXXXXXX.ics?s=YYYYYYY
+GOOGLE_CAL_FEED_URL=https://calendar.google.com/calendar/ical/XXXXXXXXX/private-YYYYYYY/basic.ics
