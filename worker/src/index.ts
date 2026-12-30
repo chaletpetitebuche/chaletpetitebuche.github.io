@@ -59,11 +59,6 @@ export default {
 
     // ── /feed.ics — merged anonymised ICS ────────────────────────────────────
     if (pathname === "/feed.ics") {
-      const cache = caches.default;
-      const cacheKey = new Request("https://chalet-availability-cache/feed.ics");
-      const cached = await cache.match(cacheKey);
-      if (cached) return new Response(cached.body, { headers: cached.headers });
-
       let icals: [string, string];
       try {
         icals = await fetchBothFeeds(env);
@@ -71,24 +66,26 @@ export default {
         return new Response("Unable to fetch availability feeds", { status: 503 });
       }
 
-      // Airbnb events take priority; Google events only fill in non-duplicate slots.
+      // Airbnb wins on duplicates. Dedup by start date only: a single cabin
+      // can't have two check-ins on the same day.
       const airbnbEvents = parseICalEvents(icals[0]);
-      const airbnbKeys = new Set(airbnbEvents.map(e => `${e.start}/${e.end}`));
-      const googleEvents = parseICalEvents(icals[1]).filter(e => !airbnbKeys.has(`${e.start}/${e.end}`));
-      const events = [...airbnbEvents, ...googleEvents];
+      const airbnbStartKeys = new Set(airbnbEvents.map(e => e.start));
+      const googleEvents = parseICalEvents(icals[1]).filter(e => !airbnbStartKeys.has(e.start));
+
+      const monthAgo = new Date();
+      monthAgo.setDate(monthAgo.getDate() - 30);
+      const cutoff = monthAgo.toISOString().slice(0, 10);
+      const events = [...airbnbEvents, ...googleEvents].filter(e => e.end > cutoff);
       const body = buildAnonymousFeed(events);
 
-      const response = new Response(body, {
+      return new Response(body, {
         status: 200,
         headers: {
           "Content-Type": "text/calendar; charset=utf-8",
-          "Cache-Control": `public, max-age=${CACHE_TTL_SECONDS}`,
+          "Cache-Control": "no-store",
           "Content-Disposition": "attachment; filename=availability.ics",
         },
       });
-
-      ctx.waitUntil(cache.put(cacheKey, response.clone()));
-      return response;
     }
 
     // ── / — merged unavailable ranges as JSON ────────────────────────────────
@@ -97,7 +94,7 @@ export default {
     }
 
     const cache = caches.default;
-    const cacheKey = new Request("https://chalet-availability-cache/unavailable-v2");
+    const cacheKey = new Request("https://chalet-availability-cache/unavailable");
     const cached = await cache.match(cacheKey);
     if (cached) {
       const headers = new Headers(cached.headers);
@@ -126,16 +123,22 @@ export default {
     });
     const body = JSON.stringify({ unavailable });
 
-    const response = new Response(body, {
+    // Store in caches.default without Cache-Control: public so the CDN edge
+    // never intercepts subsequent requests before the Worker runs.
+    ctx.waitUntil(cache.put(cacheKey, new Response(body, {
+      headers: {
+        "Content-Type": "application/json",
+        "Cache-Control": `max-age=${CACHE_TTL_SECONDS}`,
+      },
+    })));
+
+    return new Response(body, {
       status: 200,
       headers: {
         "Content-Type": "application/json",
-        "Cache-Control": `public, max-age=${CACHE_TTL_SECONDS}`,
+        "Cache-Control": "no-store",
         ...corsHeaders(origin),
       },
     });
-
-    ctx.waitUntil(cache.put(cacheKey, response.clone()));
-    return response;
   },
 };

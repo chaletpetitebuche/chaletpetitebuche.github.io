@@ -135,7 +135,7 @@ export function buildAnonymousFeed(events: ICalEvent[]): string {
     lines.push(`DTSTART;VALUE=DATE:${s}`);
     lines.push(`DTEND;VALUE=DATE:${e}`);
     const parenMatch = ev.summary.match(/\(([^)]+)\)/);
-    const anonSummary = parenMatch ? `Booked (${parenMatch[1]})` : "Booked";
+    const anonSummary = parenMatch ? `Réservé (${parenMatch[1]})` : "Réservé";
     lines.push(foldLine(`SUMMARY:${anonSummary}`));
     if (ev.description) lines.push(foldLine(`DESCRIPTION:${ev.description}`));
     lines.push("END:VEVENT");

@@ -94,14 +94,14 @@ describe("parseICalEvents", () => {
 // ── buildAnonymousFeed ────────────────────────────────────────────────────────
 
 describe("buildAnonymousFeed", () => {
-  it("sets SUMMARY to Booked when no parenthetical", () => {
+  it("sets SUMMARY to Réservé when no parenthetical", () => {
     const events = parseICalEvents(
       wrap(
         `BEGIN:VEVENT\r\nUID:a\r\nDTSTART;VALUE=DATE:20250101\r\nDTEND;VALUE=DATE:20250105\r\nSUMMARY:Reservation\r\nEND:VEVENT\r\n`
       )
     );
     const ics = buildAnonymousFeed(events);
-    expect(ics).toContain("SUMMARY:Booked\r\n");
+    expect(ics).toContain("SUMMARY:Réservé\r\n");
     expect(ics).not.toContain("SUMMARY:Reservation");
   });
 
@@ -112,7 +112,7 @@ describe("buildAnonymousFeed", () => {
       )
     );
     const ics = buildAnonymousFeed(events);
-    expect(ics).toContain("SUMMARY:Booked (deposit $200)");
+    expect(ics).toContain("SUMMARY:Réservé (deposit $200)");
     expect(ics).not.toContain("Reserved");
   });
 

@@ -200,13 +200,13 @@ describe("GET /feed.ics — anonymised ICS", () => {
     expect(res.headers.get("Content-Type")).toContain("text/calendar");
   });
 
-  it("contains both events with SUMMARY:Booked", async () => {
+  it("contains both events with SUMMARY:Réservé", async () => {
     stubBothFeeds();
 
     const res = await worker.fetch(makeRequest("/feed.ics"), env, ctx);
     const body = await res.text();
     expect(body).toContain("BEGIN:VEVENT");
-    expect(body).toContain("SUMMARY:Booked");
+    expect(body).toContain("SUMMARY:Réservé");
     expect(body).not.toContain("SUMMARY:Reserved");
     expect(body).not.toContain("SUMMARY:Direct booking");
     expect(body).toContain("DTSTART;VALUE=DATE:20990101");
@@ -221,7 +221,7 @@ describe("GET /feed.ics — anonymised ICS", () => {
     expect(body).toContain("DESCRIPTION:Note (deposit paid)");
   });
 
-  it("deduplicates by start+end, keeping the Airbnb event", async () => {
+  it("deduplicates by start date, Airbnb wins over Google Cal", async () => {
     const dupAirbnb = [
       "BEGIN:VCALENDAR",
       "BEGIN:VEVENT",
@@ -255,8 +255,90 @@ describe("GET /feed.ics — anonymised ICS", () => {
     const body = await res.text();
     const eventCount = (body.match(/BEGIN:VEVENT/g) ?? []).length;
     expect(eventCount).toBe(1);
-    expect(body).toContain("SUMMARY:Booked (airbnb note)");
+    expect(body).toContain("SUMMARY:Réservé (airbnb note)");
     expect(body).not.toContain("google note");
+  });
+
+  it("excludes events that ended more than 30 days ago", async () => {
+    const oldIcal = [
+      "BEGIN:VCALENDAR",
+      "BEGIN:VEVENT",
+      "UID:old-1",
+      "DTSTART;VALUE=DATE:20200101",
+      "DTEND;VALUE=DATE:20200110",
+      "SUMMARY:Old booking",
+      "END:VEVENT",
+      "END:VCALENDAR",
+    ].join("\r\n");
+
+    stubSameIcalBothFeeds(oldIcal);
+
+    const res = await worker.fetch(makeRequest("/feed.ics"), env, ctx);
+    const body = await res.text();
+    expect(body).not.toContain("BEGIN:VEVENT");
+  });
+
+  it("includes events that ended within the last 30 days", async () => {
+    const recentEnd = new Date();
+    recentEnd.setDate(recentEnd.getDate() - 10);
+    const recentStart = new Date(recentEnd);
+    recentStart.setDate(recentStart.getDate() - 3);
+    const fmt = (d: Date) => d.toISOString().slice(0, 10).replace(/-/g, "");
+
+    const recentIcal = [
+      "BEGIN:VCALENDAR",
+      "BEGIN:VEVENT",
+      "UID:recent-1",
+      `DTSTART;VALUE=DATE:${fmt(recentStart)}`,
+      `DTEND;VALUE=DATE:${fmt(recentEnd)}`,
+      "SUMMARY:Recent booking",
+      "END:VEVENT",
+      "END:VCALENDAR",
+    ].join("\r\n");
+
+    stubSameIcalBothFeeds(recentIcal);
+
+    const res = await worker.fetch(makeRequest("/feed.ics"), env, ctx);
+    const body = await res.text();
+    expect(body).toContain("BEGIN:VEVENT");
+  });
+
+  it("deduplicates when start matches but end differs (start-only key)", async () => {
+    const airbnbSameStart = [
+      "BEGIN:VCALENDAR",
+      "BEGIN:VEVENT",
+      "UID:airbnb-s",
+      "DTSTART;VALUE=DATE:20990301",
+      "DTEND;VALUE=DATE:20990305",
+      "SUMMARY:Reserved",
+      "END:VEVENT",
+      "END:VCALENDAR",
+    ].join("\r\n");
+    const googleSameStart = [
+      "BEGIN:VCALENDAR",
+      "BEGIN:VEVENT",
+      "UID:google-s",
+      "DTSTART;VALUE=DATE:20990301",
+      "DTEND;VALUE=DATE:20990306",
+      "SUMMARY:Direct booking (google wins)",
+      "END:VEVENT",
+      "END:VCALENDAR",
+    ].join("\r\n");
+
+    vi.stubGlobal(
+      "fetch",
+      vi.fn().mockImplementation((url: string) => {
+        if (url === env.AIRBNB_FEED_URL) return Promise.resolve(new Response(airbnbSameStart, { status: 200 }));
+        return Promise.resolve(new Response(googleSameStart, { status: 200 }));
+      })
+    );
+
+    const res = await worker.fetch(makeRequest("/feed.ics"), env, ctx);
+    const body = await res.text();
+    const eventCount = (body.match(/BEGIN:VEVENT/g) ?? []).length;
+    expect(eventCount).toBe(1);
+    expect(body).not.toContain("google wins");
+    expect(body).toContain("UID:airbnb-s");
   });
 
   it("returns 503 when feeds fail", async () => {
